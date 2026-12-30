@@ -117,6 +117,8 @@ Every card has a form in the dashboard editor. A few options, such as `devices` 
 
 Run `python3 -m http.server` in this folder and open `index.html`. It uses sample values.
 
+Paper Cranes is free. If it is useful to you, you can [buy me a coffee](https://buymeacoffee.com/judev).
+
 ## Licences
 
 - **Code and drawings:** MIT, see `LICENSE`.
