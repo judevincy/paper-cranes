@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paper Cranes cards</title>
+<meta name="claude:search" content="Live preview of Paper Cranes, a set of seven cut-paper style dashboard cards for Home Assistant: house rooms, electricity price, car, solar and battery, bins, two homes and washing line. A slider moves the clock and buttons change each card's state. Bold flat paper colours with simple cut-out scenes.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10162b);--ink:light-dark(#1b2440,#eef1f8);--line:light-dark(#1b2440,#8d98bd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,Roboto,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:28px 16px 56px}
+header{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between;margin-bottom:24px}
+h1{margin:0;font:400 clamp(44px,7vw,64px)/1 "Crane Cut",system-ui,sans-serif}
+header p{margin:6px 0 0;max-width:52ch}
+label{display:block;font-weight:600}
+input[type=range]{display:block;width:min(340px,86vw);height:44px;accent-color:#c25a49}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 20px}
+section{display:flex;flex-direction:column}
+.slot{flex:1;min-height:330px;display:grid}
+.do{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;min-height:44px}
+.do button{min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:22px;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer}
+.do button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid #c25a49;outline-offset:2px}
+</style></head><body><main>
+<header><div><h1>Paper Cranes</h1><p>Seven cards cut from coloured paper, with solar shown twice: with a battery and without. Values here are samples. Move the clock, press the buttons, or tap a room, the car or the solar panels.</p></div>
+<label for="clock"><span id="clocktext">Clock</span><input id="clock" type="range" min="0" max="1435" step="5" value="1026"></label></header>
+<div class="grid" id="grid"></div></main>
+<script>
+/* A movable clock for the preview only. */
+{ const Real = Date; let shift = 0;
+  window.Date = class extends Real { constructor(...a) { a.length ? super(...a) : super(Real.now() + shift); } static now() { return Real.now() + shift; } };
+  window.setClock = (mins) => { const d = new Real(); d.setHours(0, mins, 0, 0); shift = d - Real.now(); }; }
+customElements.define("ha-card", class extends HTMLElement {});
+setClock(1026);
+</script>
+<script src="dist/paper-cranes.js" type="module"></script>
+<script type="module">
+const S = {}, set = (id, state, attributes = {}) => { S[id] = { entity_id: id, state: String(state), last_changed: S[id]?.state === String(state) ? S[id].last_changed : new Date().toISOString(), attributes: { ...S[id]?.attributes, ...attributes } }; };
+const deg = { unit_of_measurement: "°C" };
+Object.entries({ small: 18.8, bed: 18.9, landing: 19.8, office: 20.0, living: 22.2, hall: 22.2, kitchen: 22.6 }).forEach(([k, v]) => set(`sensor.${k}`, v, deg));
+const lamp = { supported_color_modes: ["brightness"], brightness: 160 };
+set("light.bed", "on", lamp); set("light.living", "on", lamp); set("light.hall", "off", lamp); set("switch.freezer", "on");
+set("climate.bed", "cool", { hvac_modes: ["off", "cool", "heat"], temperature: 20, min_temp: 16, max_temp: 30, target_temp_step: 0.5, supported_features: 1 });
+set("media_player.tv", "on", { device_class: "tv", supported_features: 388, volume_level: 0.3 }); set("binary_sensor.living", "on"); set("binary_sensor.kitchen", "off"); set("binary_sensor.office", "off");
+const day = (add) => Array.from({ length: 48 }, (_, i) => { const a = new Date(); a.setHours(0, i * 30, 0, 0); a.setDate(a.getDate() + add); return { start: a.toISOString(), end: new Date(+a + 18e5).toISOString(), value_inc_vat: i < 11 || i > 46 ? 0.079 : 0.3867 }; });
+set("sensor.cost", 4.41);
+set("event.today", "x", { rates: day(0) }); set("event.tomorrow", "x", { rates: day(1) });
+set("sensor.soc", 88, { unit_of_measurement: "%" }); set("sensor.range", 160, { unit_of_measurement: "mi" }); set("binary_sensor.plug", "off"); set("sensor.ev", 0, { unit_of_measurement: "W" });
+set("sensor.miles", 12480, { unit_of_measurement: "mi" }); set("sensor.session", 0, { unit_of_measurement: "Wh" }); set("sensor.spend", 21.4, { unit_of_measurement: "GBP" });
+set("sensor.days", 2); set("sensor.kind", "Rubbish"); set("sensor.colour", "black"); set("input_boolean.kerb", "off");
+set("weather.uk", "cloudy", { temperature: 10.5 }); set("weather.in", "clear-night", { temperature: 29.4 }); set("sensor.solar", 21, { unit_of_measurement: "kWh" });
+set("weather.in2", "sunny"); set("sensor.wash", 0, { unit_of_measurement: "W" }); set("sensor.dry", 0, { unit_of_measurement: "W" });
+let dryEnd = 0;
+/* One made-up day of sun, battery and grid in five-minute steps, run twice so that it joins up at midnight. */
+const sunDay = []; { let soc = 30;
+  for (let n = 0; n < 576; n++) { const h = (n % 288) / 12, sun = h > 6 && h < 18.5 ? 4200 * Math.sin((Math.PI * (h - 6)) / 12.5) ** 1.3 : 0, home = 420 + (h > 6.5 && h < 9 ? 500 : 0) + (h > 17 && h < 22 ? 900 : 0);
+    if (n === 288) sunDay.length = 0;
+    const bat = sun > home ? -Math.min(2500, sun - home, (100 - soc) * 1200) : Math.min(home - sun, Math.max(0, soc - 10) * 1200);
+    soc -= bat / 1200; sunDay.push({ sun, bat, home, soc, net: home - sun - bat, made: (n % 288 ? sunDay.at(-1).made : 0) + sun / 12000 }); } }
+const sunAt = (d) => sunDay[d.getHours() * 12 + Math.floor(d.getMinutes() / 5)];
+const shine = () => { const w = { unit_of_measurement: "W" }, k = { unit_of_measurement: "kWh" }, n = sunAt(new Date()); set("sensor.pv", Math.round(n.sun), w); set("sensor.bat", Math.round(n.bat), w); set("sensor.net", Math.round(n.net), w); set("sensor.store", Math.round(n.soc), { unit_of_measurement: "%" }); set("sensor.made", n.made.toFixed(1), k); };
+set("sensor.due", 27, { unit_of_measurement: "kWh" }); set("sensor.next", 31, { unit_of_measurement: "kWh" });
+const cards = [
+  { type: "crane-house-card", floors: [
+    { rooms: [{ name: "Small bedroom", temperature: "sensor.small" }, { name: "Landing", temperature: "sensor.landing" }, { name: "Bedroom", temperature: "sensor.bed", light: "light.bed", devices: [{ entity: "light.bed", name: "Light" }, { entity: "climate.bed", name: "AC" }] }] },
+    { rooms: [{ name: "Living room", temperature: "sensor.living", light: "light.living", presence: "binary_sensor.living", devices: [{ entity: "light.living", name: "Lamp" }, { entity: "media_player.tv", name: "TV" }] }, { name: "Hall", temperature: "sensor.hall", light: "light.hall" }] },
+    { rooms: [{ name: "Kitchen", temperature: "sensor.kitchen", presence: "binary_sensor.kitchen", devices: [{ entity: "switch.freezer", name: "Freezer", icon: "cold", confirm: true }] }, { name: "Office", temperature: "sensor.office", presence: "binary_sensor.office" }] }],
+    act: [["Hall light", () => flip("light.hall")], ["Walk to the kitchen", () => { flip("binary_sensor.kitchen"); flip("binary_sensor.living"); }]] },
+  { type: "crane-homes-card", homes: [{ name: "Home", weather: "weather.uk", time_zone: "Europe/London", scene: "terrace" }, { name: "Beach house", weather: "weather.in", time_zone: "Asia/Makassar", scene: "coconut", extra: "sensor.solar", extra_label: "Solar today" }],
+    act: [["Rain at home", () => set("weather.uk", S["weather.uk"].state === "rainy" ? "cloudy" : "rainy")], ["Cloud at the beach", () => set("weather.in", S["weather.in"].state === "cloudy" ? "sunny" : "cloudy")]] },
+  { type: "crane-price-card", supplier: "Your supplier", tariff: "Night saver, fixed", cost: "sensor.cost", today: "event.today", tomorrow: "event.tomorrow", act: [["Jump to a cheap hour", () => clock(120)], ["Back to evening", () => clock(1026)]] },
+  { type: "crane-car-card", name: "My car", battery: "sensor.soc", range: "sensor.range", plugged: "binary_sensor.plug", power: "sensor.ev", odometer: "sensor.miles", session: "sensor.session", cost: "sensor.spend", battery_kwh: 60,
+    act: [["Charge it", () => { const go = S["sensor.ev"].state === "0"; set("sensor.ev", go ? 7200 : 0); set("sensor.session", go ? 6400 : 0); set("binary_sensor.plug", go ? "on" : "off"); }], ["Drive 90 miles", () => { const low = S["sensor.range"].state === "70"; set("sensor.range", low ? 160 : 70); set("sensor.soc", low ? 88 : 38); }]] },
+  { type: "crane-solar-card", solar: "sensor.pv", today: "sensor.made", soc: "sensor.store", battery_power: "sensor.bat", battery_kwh: 12, battery_reserve: 10, grid: "sensor.net", scene: "hills",
+    act: [["Mid morning", () => clock(570)], ["After dark", () => clock(1230)]] },
+  { type: "crane-solar-card", solar: "sensor.pv", today: "sensor.made", forecast: "sensor.due", tomorrow: "sensor.next", weather: "weather.in2", scene: "coconut",
+    act: [["Midday", () => clock(750)], ["Cloud over", () => set("weather.in2", S["weather.in2"].state === "cloudy" ? "sunny" : "cloudy")]] },
+  { type: "crane-bins-card", days: "sensor.days", kind: "sensor.kind", colour: "sensor.colour", kerb: "input_boolean.kerb",
+    act: [["Collection tomorrow", () => set("sensor.days", S["sensor.days"].state === "1" ? 2 : 1)], ["Green bin", () => { const g = S["sensor.colour"].state === "green"; set("sensor.colour", g ? "black" : "green"); set("sensor.kind", g ? "Rubbish" : "Recycling"); }]] },
+  { type: "crane-washing-card", machines: [{ name: "Washing machine", power: "sensor.wash" }, { name: "Dryer", power: "sensor.dry" }],
+    act: [["Run the washer", () => set("sensor.wash", S["sensor.wash"].state === "0" ? 412 : 0)], ["Run the dryer", () => set("sensor.dry", S["sensor.dry"].state === "0" ? 890 : 0)]] },
+];
+const els = [];
+/* Just enough of Home Assistant for the buttons in the room windows. */
+const act = (id, s, x) => {
+  if (s === "set_temperature") return set(id, S[id].state, { temperature: x.temperature });
+  if (s === "set_hvac_mode") return set(id, x.hvac_mode);
+  if (s === "volume_set") return set(id, S[id].state, { volume_level: x.volume_level });
+  set(id, s === "turn_on" ? "on" : "off", x.brightness_pct ? { brightness: x.brightness_pct * 2.55 } : {});
+};
+/* Made-up car history: a drive each day, and a charge each night from midnight to four. */
+const past = (m) => {
+  const step = m.period === "hour" ? 36e5 : 3e5, now = Date.now(), out = { "sensor.soc": [], "sensor.range": [], "sensor.ev": [], "sensor.miles": [], "sensor.spend": [], "sensor.pv": [], "sensor.bat": [], "sensor.net": [], "sensor.store": [], "sensor.made": [] };
+  let soc = 60, miles = 12000;
+  for (let t = Math.floor(Date.parse(m.start_time) / step) * step; t < now; t += step) {
+    const h = new Date(t).getHours(), h1 = step / 36e5, charging = h < 4 && soc < 99, driving = (h === 8 || h === 17);
+    if (charging) soc = Math.min(100, soc + 12.5 * h1);
+    if (driving) { soc -= 17 * h1; miles += 31 * h1; }
+    const row = (x) => ({ start: t, end: t + step, ...x }), sun = sunAt(new Date(t)), late = sunAt(new Date(t + step - 1));
+    [["pv", "sun"], ["bat", "bat"], ["net", "net"], ["store", "soc"]].forEach(([id, k]) => out[`sensor.${id}`].push(row({ mean: sun[k] }))); out["sensor.made"].push(row({ state: late.made }));
+    out["sensor.soc"].push({ s: String(Math.round(soc)), lu: t / 1000 });
+    out["sensor.range"].push(row({ mean: soc * 1.82 })); out["sensor.miles"].push(row({ max: miles }));
+    out["sensor.ev"].push(row({ mean: charging ? 7200 : 0 })); out["sensor.spend"].push(row({ change: charging ? 0.57 * h1 : 0 }));
+  }
+  return out;
+};
+const push = () => { const hass = { states: { ...S }, locale: { language: "en-GB", time_format: "24" }, config: { time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone }, themes: { darkMode: getComputedStyle(document.documentElement).colorScheme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme:dark)").matches) }, callService: (d, s, x) => { [x.entity_id].flat().forEach((id) => act(id, s, x)); push(); }, callWS: async (m) => past(m) }; els.forEach((e) => { e.hass = hass; }); };
+const flip = (id) => set(id, S[id].state === "on" ? "off" : "on");
+const range = document.getElementById("clock");
+const clock = (m) => { setClock(m); shine(); range.value = m; document.getElementById("clocktext").textContent = `Clock: ${String(m / 60 | 0).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; push(); els.forEach((e) => e.constructor.tick && e.update()); };
+for (const { act, ...config } of cards) {
+  const box = document.createElement("section"), slot = document.createElement("div"), row = document.createElement("div"), card = document.createElement(config.type);
+  slot.className = "slot"; row.className = "do";
+  act.forEach(([t, fn]) => { const b = document.createElement("button"); b.textContent = t; b.onclick = () => { fn(); push(); }; row.append(b); });
+  card.setConfig(config); els.push(card); slot.append(card); box.append(slot, row); document.getElementById("grid").append(box);
+}
+clock(1026);
+range.oninput = () => clock(+range.value);
+new MutationObserver(push).observe(document.documentElement, { attributes: true });
+window.demo = { S, set, push, clock };
+</script></body></html>
