@@ -1,8 +1,27 @@
-# Paper Cranes
+<h1 align="center">🕊️ Paper Cranes</h1>
 
-Seven cut-paper dashboard cards for Home Assistant. One file, no dependencies, no build step.
+<p align="center"><strong>Home Assistant cards that look like cut paper.</strong><br>
+Seven cards in one file. No dependencies, no build step.</p>
 
-![The cards](images/cards.png)
+<p align="center">
+  <img alt="Home Assistant custom card" src="https://img.shields.io/badge/Home%20Assistant-custom%20card-03a9f4">
+  <img alt="Dependencies none" src="https://img.shields.io/badge/dependencies-none-4c1">
+  <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-lightgrey">
+</p>
+
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#what-you-get-after-installing">First steps</a> ·
+  <a href="#the-cards">The cards</a> ·
+  <a href="#how-the-cards-find-things">How they work</a> ·
+  <a href="#good-to-know">Good to know</a> ·
+  <a href="#licences">Licences</a>
+</p>
+
+<p align="center"><img alt="The cards" src="images/cards.png"></p>
+
+## Features
 
 - The first line of every card is a plain sentence that answers the question.
 - Things move only while something is happening: washing, charging, rain, sun on the panels, a cheap hour.
