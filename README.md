@@ -90,7 +90,7 @@ Every card has a form in the dashboard editor. A few options, such as `devices` 
 
 - The wording is English only.
 - The price card is built around the Octopus Energy integration (UK).
-- Setup tested on Home Assistant 2026.12 in Chromium, with made-up sensors for the battery and grid. Reports from Safari, Firefox and phones are welcome.
+- Runs on Home Assistant 2026.12.4. Reports from other versions, browsers and phones are welcome.
 
 ## Preview
 
