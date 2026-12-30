@@ -24,7 +24,7 @@ Tap a room for the things you can control in it.
 
 **[Step-by-step setup guide](SETUP.md)**, from installing to setting up each card. In short:
 
-- **Home Assistant 2026.11 or newer:** **Settings > Marketplace > Add from link**, enter `https://github.com/judevincy/paper-cranes`, install it, and reload your browser.
+- **Home Assistant 2026.11 or newer:** **Settings > Marketplace > Add from link**, enter `https://github.com/judevincy/paper-cranes-1`, install it, and reload your browser.
 - **Older, with HACS:** **Custom repositories**, add the same address with the type **Dashboard**, download it, and reload.
 - **Then:** edit a dashboard, select **+**, choose **By card** and search for `Crane`. The house card starts from your own areas and floors.
 

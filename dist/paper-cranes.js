@@ -1669,7 +1669,7 @@ window.customCards = window.customCards || [];
 ].forEach(([type, cls, name, description]) => {
   if (customElements.get(type)) return;
   customElements.define(type, cls);
-  window.customCards.push({ type, name, description, preview: true, documentationURL: "https://github.com/judevincy/paper-cranes/blob/main/SETUP.md" });
+  window.customCards.push({ type, name, description, preview: true, documentationURL: "https://github.com/judevincy/paper-cranes-1/blob/main/SETUP.md" });
 });
 /* Headline lettering: a subset of Sansita Swashed Bold under the SIL Open Font License, see FONT-LICENSE.txt.
    Fonts cannot be declared inside a shadow root, so it is added to the page once. */
