@@ -13,19 +13,19 @@ Which way depends on your version, shown in **Settings > About**.
 
 ### Home Assistant 2026.11 or newer
 
-[![Open this repository in the Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=judevincy&repository=paper-cranes-1&category=plugin)
+[![Open this repository in the Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=judevincy&repository=paper-cranes&category=plugin)
 
 HACS is built in from this version and is called the Marketplace.
 
 1. Go to **Settings > Marketplace** and select **Add from link** at the top right.
-2. Enter `https://github.com/judevincy/paper-cranes-1` and select **Add**. The first time, Home Assistant asks you to connect a GitHub account, which it needs for anything outside its own catalogue.
+2. Enter `https://github.com/judevincy/paper-cranes` and select **Add**. The first time, Home Assistant asks you to connect a GitHub account, which it needs for anything outside its own catalogue.
 3. Open **Paper Cranes** in the list and install it.
 4. Reload your browser. If a repair asks you to restart Home Assistant, do that first.
 
 ### Home Assistant 2026.10 or older, with HACS
 
 1. In HACS, open the three-dot menu and choose **Custom repositories**.
-2. Add `https://github.com/judevincy/paper-cranes-1` with the type **Dashboard**.
+2. Add `https://github.com/judevincy/paper-cranes` with the type **Dashboard**.
 3. Find **Paper Cranes**, download it, and reload your browser.
 
 ### By hand
