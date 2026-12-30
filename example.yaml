@@ -1,0 +1,81 @@
+# One block per card. Swap the entity names for your own.
+- type: custom:crane-house-card
+  people: [person.alex, person.sam] # a name is shown only when exactly one of them is home
+  floors: # top floor first
+    - rooms:
+        - { name: Sam's room, temperature: sensor.small_bedroom_temperature, humidity: sensor.small_bedroom_humidity, presence: [binary_sensor.small_bedroom_motion], light: [light.small_bedroom, light.desk] }
+        - { name: Landing, temperature: sensor.landing_temperature, presence: [binary_sensor.landing_motion], place: on the landing, area: stairs, light: [light.stairs] }
+        - name: Bedroom
+          temperature: sensor.bedroom_temperature
+          presence: [binary_sensor.bedroom_motion]
+          light: [light.bedroom]
+          devices: [{ entity: light.bedroom, name: Light }, { entity: climate.bedroom, name: AC }, { entity: media_player.bedroom_tv, name: TV }]
+    - rooms:
+        - name: Living room
+          temperature: sensor.living_room_temperature
+          presence: [binary_sensor.living_room_motion, binary_sensor.living_room_camera_person]
+          light: [light.lamp, light.tv_backlight]
+          devices: [light.lamp, light.tv_backlight, { entity: switch.fairy_lights, name: Fairy lights, icon: light }, media_player.living_room_tv]
+        - { name: Hall, temperature: sensor.hall_temperature, presence: [binary_sensor.hall_motion], light: [light.hall] }
+    - rooms:
+        - name: Kitchen
+          temperature: sensor.kitchen_temperature
+          presence: [binary_sensor.kitchen_motion]
+          devices: # confirm: switching off takes a second tap
+            - { entity: switch.fridge, name: Fridge, icon: cold, confirm: true, power: sensor.fridge_power }
+        - { name: Office, temperature: sensor.office_temperature }
+
+- type: custom:crane-price-card # Octopus Energy integration
+  today: event.octopus_energy_electricity_YOUR_METER_current_day_rates
+  tomorrow: event.octopus_energy_electricity_YOUR_METER_next_day_rates
+
+- type: custom:crane-car-card
+  name: My car
+  # paint: red # the built-in car: silver, grey, black, white, red, blue, green, a CSS colour, or paper
+  # picture: /local/my-car.png # your own image, transparent background, facing right
+  battery: sensor.car_battery
+  range: sensor.car_range
+  odometer: sensor.car_odometer
+  updated: sensor.car_last_seen
+  plugged: binary_sensor.charger_car_plugged
+  charging: switch.charger_charging
+  power: sensor.charger_power
+  session: sensor.charger_session_energy # energy added in this charge
+  cost: sensor.car_charging_cost # running total, needs long-term statistics
+  target: 100 # or the entity that holds your charge limit
+  battery_kwh: 60 # energy for 0 to 100%, measured at the charger
+
+- type: custom:crane-solar-card # leave out the solar lines or the battery lines if you have only one of them
+  solar: sensor.solar_power # one sensor, or a list to add up
+  today: sensor.solar_energy_today # starts again each day. With only a growing total, use "energy:" instead
+  forecast: sensor.solar_forecast_today
+  tomorrow: sensor.solar_forecast_tomorrow
+  soc: sensor.home_battery_level
+  battery_power: sensor.home_battery_power # above zero when it gives power
+  # battery_inverted: true # if yours is above zero when it charges
+  battery_kwh: 10
+  battery_reserve: 10 # the % it stops at
+  grid: sensor.grid_power # above zero when you buy
+  # grid_inverted: true
+  # home: sensor.home_power # worked out if left out
+  # fault: sensor.inverter_fault
+  # time_zone: Europe/Lisbon # only if the panels are somewhere else
+  weather: weather.home
+  scene: hills # or terrace, coconut
+
+- type: custom:crane-bins-card
+  days: sensor.bin_days_until_collection
+  kind: sensor.bin_type
+  colour: sensor.bin_colour
+  kerb: input_boolean.bin_at_kerb # the button switches this on and off
+
+- type: custom:crane-homes-card
+  homes:
+    - { name: Home, weather: weather.home, time_zone: Europe/London, scene: terrace }
+    - { name: Beach house, weather: weather.beach_house, time_zone: Asia/Makassar, scene: coconut, extra: sensor.solar_today, extra_label: Solar today }
+
+- type: custom:crane-washing-card
+  keep_hours: 6 # how long finished clothes stay on the line
+  machines: # running_above is in watts, default 5
+    - { name: Washing machine, power: sensor.washing_machine_power, running_above: 5 }
+    - { name: Dryer, power: sensor.dryer_power, running_above: 5 }
