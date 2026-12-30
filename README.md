@@ -1,6 +1,6 @@
 <h1 align="center">🕊️ Paper Cranes</h1>
 
-<p align="center"><a href="https://buymeacoffee.com/judev"><img alt="Buy me a coffee" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black"></a></p>
+<p align="center">[<img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=%E2%98%95&slug=Judev&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a coffee" width="220">](https://buymeacoffee.com/judev)</p>
 
 <p align="center"><strong>Home Assistant cards that look like cut paper.</strong><br>
 Seven cards in one file. No dependencies, no build step.</p>
