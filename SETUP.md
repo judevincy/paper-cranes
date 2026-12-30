@@ -125,7 +125,7 @@ Works with the [Octopus Energy integration](https://github.com/BottlecapDave/Hom
 
 | What you see | What to do |
 |---|---|
-| No Crane cards in the picker | Reload the page with Ctrl+F5 (Cmd+Shift+R on a Mac). In the phone app: **Settings > Companion app > Debugging > Reset frontend cache** |
+| No Crane cards in the picker | Reload the page with Ctrl+F5 (Cmd+Shift+R on a Mac). In the phone app, open the companion app settings and look for **Reset frontend cache** |
 | "Custom element doesn't exist" | The same. If you installed by hand, check the address under **Resources** |
 | "This card needs …" | Fill in the box it names |
 | "No reading" | That sensor is unavailable, or its name is wrong. Look it up under **Settings > Tools > States** (**Developer tools** in older versions) |
